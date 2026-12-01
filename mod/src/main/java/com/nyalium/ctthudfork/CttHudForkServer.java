@@ -212,8 +212,21 @@ public final class CttHudForkServer implements ModInitializer {
         return new Plan(List.copyOf(out), List.copyOf(hidden));
     }
 
-    /** 不该出现在 HUD 里的实体（布景 NPC）。 */
+    /**
+     * 不该出现在 HUD 里的实体。
+     *
+     * <p><b>1.6.24 口径</b>：地图约定「敌人」的统一标记是 {@code E}
+     * （{@code misc.mcfunction} 把 {@code CTTAll} 加到 {@code tag=E} 上）。于是：</p>
+     * <ul>
+     *   <li>玩家：不受约束（玩家实体本身没有 {@code E}），照常推队友 / 自己；</li>
+     *   <li>非玩家且<b>没有</b> {@code E}：布景、召唤物、道具实体、超级杰伦那种 {@code Prop / SummonerMinion}
+     *       —— 一律进抑制列表，客户端不画 HUD，并把原版 {@code below_name} 分数摘掉；</li>
+     *   <li>有 {@code E} 但带 {@code NPC}：仍按原来的「布景 NPC」处理。</li>
+     * </ul>
+     */
     private static boolean isHiddenIdentity(Entity entity) {
+        if (entity instanceof Player) return false;
+        if (!entity.entityTags().contains("E")) return true;
         return entity.entityTags().contains("NPC");
     }
 
