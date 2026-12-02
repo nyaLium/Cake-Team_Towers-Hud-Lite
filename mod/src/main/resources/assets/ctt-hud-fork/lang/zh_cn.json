@@ -194,7 +194,7 @@
   "ctt_hud_fork.binds.ctrl": "Ctrl",
   "ctt_hud_fork.binds.alt": "Alt",
   "ctt_hud_fork.binds.full": "已达上限（32 条）",
-  "ctt_hud_fork.binds.command": "指令（不含 / ）",
+  "ctt_hud_fork.binds.command": "输入指令（以 / 开头）",
   "ctt_hud_fork.binds.unbound": "未绑定",
   "ctt_hud_fork.binds.listening": "按任意键…"
 }

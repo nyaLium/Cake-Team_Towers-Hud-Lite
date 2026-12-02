@@ -194,7 +194,7 @@
   "ctt_hud_fork.binds.ctrl": "Ctrl",
   "ctt_hud_fork.binds.alt": "Alt",
   "ctt_hud_fork.binds.full": "Limit reached (32)",
-  "ctt_hud_fork.binds.command": "Command (without /)",
+  "ctt_hud_fork.binds.command": "Type a command (start with /)",
   "ctt_hud_fork.binds.unbound": "Unbound",
   "ctt_hud_fork.binds.listening": "Press a key…"
 }

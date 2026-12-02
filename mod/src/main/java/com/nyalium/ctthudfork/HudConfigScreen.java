@@ -90,6 +90,8 @@ public final class HudConfigScreen extends Screen {
         Button binds = Button.builder(section("binds"),
                         b -> this.minecraft.gui.setScreen(new CommandBindsScreen(this)))
                 .bounds(x, y, BUTTON_WIDTH, ROW_HEIGHT).build();
+        // 快捷指令要发服务端命令，也依赖服务端命令树做补全：没进服/存档时不允许编辑。
+        binds.active = this.minecraft.level != null && this.minecraft.getConnection() != null;
         addRenderableWidget(binds);
         y += ROW_GAP;
 
