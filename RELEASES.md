@@ -10,6 +10,7 @@
 
 | 版本 | 日期 | jar 大小 | jar SHA-256（前 16 位） | 附件 |
 | --- | --- | --- | --- | --- |
+| [v1.6.38](https://github.com/nyaLium/Cake-Team_Towers-Hud-Lite/releases/tag/v1.6.38) | 2026-12-02 | 256,242 B | `70B90697A947870C…` | `ctt-hud-fork-1.6.38.jar`、`-sources.jar`、`RELEASE.md` |
 | [v1.6.23](https://github.com/nyaLium/Cake-Team_Towers-Hud-Lite/releases/tag/v1.6.23) | 2026-11-28 | 230,226 B | `AA697A6380768C36…` | `ctt-hud-fork-1.6.23.jar`、`-sources.jar`、`RELEASE.md` |
 | [v1.6.16](https://github.com/nyaLium/Cake-Team_Towers-Hud-Lite/releases/tag/v1.6.16) | 2026-11-28 | 223,998 B | `96166D3447132626…` | `ctt-hud-fork-1.6.16.jar`、`-sources.jar`、`RELEASE.md` |
 | [v1.6.12](https://github.com/nyaLium/Cake-Team_Towers-Hud-Lite/releases/tag/v1.6.12) | 2026-11-28 | 229,681 B | `8D90C1188D1D4C66…` | `ctt-hud-fork-1.6.12.jar`、`-sources.jar`、`RELEASE.md` |
@@ -20,7 +21,6 @@
 | [v1.6.3](https://github.com/nyaLium/Cake-Team_Towers-Hud-Lite/releases/tag/v1.6.3) | 2026-11-26 | 247,730 B | `3DB38E4DF13FED0F…` | `ctt-hud-fork-1.6.3.jar`、`-sources.jar`、`RELEASE.md` |
 | [v1.6.1](https://github.com/nyaLium/Cake-Team_Towers-Hud-Lite/releases/tag/v1.6.1) | 2026-11-26 | 221,731 B | `B2EAB49EC38ACCFC…` | `ctt-hud-fork-1.6.1.jar`、`-sources.jar`、`RELEASE.md` |
 | [v1.5.11](https://github.com/nyaLium/Cake-Team_Towers-Hud-Lite/releases/tag/v1.5.11) | 2026-11-26 | 207,889 B | `E23167C672360FB2…` | `ctt-hud-fork-1.5.11.jar`、`-sources.jar`、`RELEASE.md` |
-| [v1.6.38](https://github.com/nyaLium/Cake-Team_Towers-Hud-Lite/releases/tag/v1.6.38) | ? | 256,242 B | `70B90697A947870C…` | `ctt-hud-fork-1.6.38.jar`、`-sources.jar`、`RELEASE.md` |
 | ~~1.0.1~~ | — | — | — | 已撤回：LICENSE 上游署名错误，不再分发 |
 | ~~1.0.0~~ | — | — | — | 已撤回：同上 |
 
