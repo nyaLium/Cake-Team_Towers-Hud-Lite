@@ -14,6 +14,7 @@ public final class SelfCheck {
 
     public static void main(String[] args) {
         layoutCombinations();
+        quickCommandBinds();
         barWidthSweep();
         autoBarLengthFromOwnWidth();
         barSlicing();
@@ -2476,4 +2477,84 @@ public final class SelfCheck {
             this.hearts = percentOnly ? HeartCounts.unknown() : HeartCounts.forMob(hp, maxHp);
         }
     }
+
+    // ── 快捷指令绑定：单键匹配 / 校验 / 上限 / 冲突 ──
+
+    private static void quickCommandBinds() {
+        // 指令规范化：去前导 /、去空白、截断
+        check(CommandBinds.normalizeCommand("/trigger Foo 1").equals("trigger Foo 1"),
+                "前导 / 应被去掉");
+        check(CommandBinds.normalizeCommand("  /  ").isEmpty(), "只有 / 与空白应变成空指令");
+        StringBuilder huge = new StringBuilder();
+        for (int i = 0; i < 300; i++) huge.append('a');
+        check(CommandBinds.normalizeCommand(huge.toString()).length() == CommandBinds.MAX_COMMAND,
+                "超长指令应截断到 256");
+
+        // 单键匹配（原版口径：只看键）
+        CommandBinds.Binding b = new CommandBinds.Binding();
+        b.keyName = "key.keyboard.o";
+        check(CommandBinds.matches(b, "key.keyboard.o"), "同一个键应命中");
+        check(!CommandBinds.matches(b, "key.keyboard.p"), "不同键不应命中");
+        check(!CommandBinds.matches(b, ""), "空键名不应命中");
+
+        // 修饰键可以单独当主键
+        CommandBinds.Binding shiftOnly = new CommandBinds.Binding();
+        shiftOnly.keyName = "key.keyboard.left.shift";
+        check(CommandBinds.matches(shiftOnly, "key.keyboard.left.shift"), "左 Shift 单键应命中");
+
+        // 冲突：同键即冲突（原版 Key Binds 口径）
+        CommandBinds.resetAll();
+        CommandBinds.Binding a1 = CommandBinds.add();
+        a1.command = "say A";
+        CommandBinds.bind(0, "key.keyboard.o");
+        CommandBinds.Binding a2 = CommandBinds.add();
+        a2.command = "say B";
+        CommandBinds.bind(1, "key.keyboard.o");
+        check(CommandBinds.matchesAll("key.keyboard.o").size() == 2, "同键两条都应返回");
+        check(CommandBinds.hasQuickConflict(0) && CommandBinds.hasQuickConflict(1), "两条都应标记冲突");
+        CommandBinds.bind(1, "key.keyboard.p");
+        check(!CommandBinds.hasQuickConflict(0), "换成不同键后不应再冲突");
+
+        // 上限 32
+        CommandBinds.resetAll();
+        for (int i = 0; i < CommandBinds.MAX; i++) {
+            check(CommandBinds.add() != null, "第 " + (i + 1) + " 条应能添加");
+        }
+        check(!CommandBinds.canAdd(), "满 32 条后 canAdd 应为 false");
+        check(CommandBinds.add() == null, "满 32 条后添加应返回 null");
+
+        // JSON 往返
+        CommandBinds.resetAll();
+        CommandBinds.Binding j = CommandBinds.add();
+        j.command = "trigger ViewStats";
+        CommandBinds.bind(0, "key.keyboard.o");
+        java.util.List<CommandBinds.Binding> back = CommandBinds.fromJson(CommandBinds.toJson());
+        check(back.size() == 1, "JSON 往返应保留 1 条: " + back.size());
+        check(back.get(0).command.equals("trigger ViewStats"), "JSON 往返指令应一致");
+        check("key.keyboard.o".equals(back.get(0).keyName), "JSON 往返键名应一致");
+
+        // 旧配置兼容：带 key/shift/ctrl/alt 字段的旧版本数据只会读出 keyName
+        java.util.List<CommandBinds.Binding> legacy = CommandBinds.fromJson(
+                "{\"bindings\":[{\"command\":\"say x\",\"key\":79,\"keyName\":\"key.keyboard.left.shift\","
+                        + "\"shift\":true,\"ctrl\":true}]}");
+        check(legacy.size() == 1 && "key.keyboard.left.shift".equals(legacy.get(0).keyName),
+                "旧配置应只读 keyName: " + legacy.size());
+
+        // 坏数据：空行丢弃、超过 32 截断、坏 JSON
+        java.util.List<CommandBinds.Binding> bad = CommandBinds.fromJson(
+                "{\"bindings\":[{\"command\":\"\",\"keyName\":\"\"},"
+                        + "{\"command\":\"say y\",\"keyName\":\"key.keyboard.left.shift\"}]}");
+        check(bad.size() == 1, "空行应丢弃: " + bad.size());
+        StringBuilder many = new StringBuilder("{\"bindings\":[");
+        for (int i = 0; i < 40; i++) {
+            if (i > 0) many.append(',');
+            many.append("{\"command\":\"/say ").append(i).append("\",\"keyName\":\"key.keyboard.o\"}");
+        }
+        many.append("]}");
+        check(CommandBinds.fromJson(many.toString()).size() == CommandBinds.MAX, "超过 32 条应截断");
+        check(CommandBinds.fromJson("not json").isEmpty(), "坏 JSON 应返回空列表");
+
+        CommandBinds.resetAll();
+    }
+
 }

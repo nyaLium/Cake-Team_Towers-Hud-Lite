@@ -291,6 +291,21 @@ Mod Menu「Config…」 / 游戏内 F8
 代码上删掉了 `seeThroughBlock`、`seeThroughId`、`MAX_SEE_THROUGH_DEPTH`：`clear()` 里
 「打中方块且不是眼睛格 ⇒ 挡；MISS ⇒ 通」。
 
+### 6.11 1.6.25–1.6.31：快捷指令绑定
+
+新功能：最多 **32** 条「按键 → 指令」绑定，**按下并松开**时通过
+`ClientPacketListener.sendCommand` 发送。
+
+| 层 | 实现 |
+| --- | --- |
+| 输入 | `KeyboardHandlerMixin` 在 `KeyboardHandler.keyPress(long window, int action, KeyEvent)` 的 HEAD 转发。26.3 走 **SDL**（`SDLEventHandler`）：`action` = `1 按下 / 0 松开 / -1 长按重复`（不是 GLFW 的 0/1/2）；`KeyEvent.key()` 是 **SDL scancode**（Esc=41、左 Shift=225），不是 GLFW 键值，所以键身份一律用 `InputConstants.getKey(KeyEvent).getName()` |
+| 状态机 | `CommandBindEngine`：`PRESS` 时把命中该键的绑定记进 `ARMED`；`RELEASE` 同一个键时依次执行。**原版口径：只认单个键**，没有组合键，修饰键（Shift/Ctrl/Alt）本身也能当主键 |
+| 生命周期 | 任何 Screen 打开 / 未连接 / 非世界时忽略并清空 arm；每 tick 用 `InputConstants.isKeyDown` 清理「收不到 release」（Alt+Tab）的挂起项，**不补发** |
+| 冲突 | 与原版 Key Binds 一致：**同键即冲突**（原版 `KeyMapping.matches` 只看键值）。同键多条允许，触发时按列表顺序全部执行；显示为黄色 `[按键]` + 按键左侧黄色竖线 + 悬停 `controls.keybinds.duplicateKeybinds` 列表 |
+| 原版界面接入 | `KeyBindsListKeyEntryMixin`（目标 `KeyBindsList$KeyEntry`）：`updateChangeButtonMessage` HEAD 补 `hasCollision`、`refreshEntry` TAIL 用 `CommandBinds.conflictListFor` 重建提示 → 原版按键绑定界面里同样会列出本模组的指令。`KeyMappingAccessor` 暴露 `KeyMapping.key`（无公开 getter） |
+| 数据 | `config/ctt-hud-fork-binds.json`（独立文件，不进 `HudConfig`）：`{command, keyName}`。读取时校验：≤32 条、指令去前导 `/` 并截断 256、「空指令 + 未绑定」空行丢弃；旧版 `shift/ctrl/alt` 字段被忽略 |
+| 界面 | `CommandBindsScreen extends OptionsSubScreen` → 原版「按键绑定」布局（标题 / 420 宽、行高 30 的自定义 `ContainerObjectSelectionList` / 完成），每行 = **移除** + 指令 `EditBox` + 按键 `Button`；点按键进入监听态（`> 按键中… <`），按哪个键就绑哪个键，Esc 解绑；顶部「＋ 添加快捷指令」行；入口在 `HudConfigScreen` 的「快捷指令绑定…」 |
+
 ## 7. 已知但这次没动（留给后续）
 
 | 位置 | 现状 | 建议 |

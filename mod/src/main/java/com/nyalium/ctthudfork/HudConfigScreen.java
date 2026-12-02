@@ -86,6 +86,13 @@ public final class HudConfigScreen extends Screen {
         addRenderableWidget(title);
         y += ROW_GAP;
 
+        // 快捷指令绑定（与 HUD 无关，但入口放在本 Mod 的设置总览里）。
+        Button binds = Button.builder(section("binds"),
+                        b -> this.minecraft.gui.setScreen(new CommandBindsScreen(this)))
+                .bounds(x, y, BUTTON_WIDTH, ROW_HEIGHT).build();
+        addRenderableWidget(binds);
+        y += ROW_GAP;
+
         // 原来是「调试模式」一行开关，现在改成入口按钮 → 调试功能页
         // （里面是 调试模式 / 优先使用服务端数据 / 筛选实体数量）。
         // 调试设置需要权限（等级写死在 DebugSettingsScreen.REQUIRED_PERMISSION_LEVEL），

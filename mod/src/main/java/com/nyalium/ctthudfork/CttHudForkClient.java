@@ -47,6 +47,7 @@ public final class CttHudForkClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         HudConfig.load();
+        CommandBinds.load();
         // 血条：在「实体名字的提交点」世界空间绘制（mixin NameTagHudMixin → HudWorldRenderer），
         // 天然带深度测试，被挡住就看不见。
         // 自身属性面板：唯一一个 GUI 元素，挂在聊天栏之前，免得压住聊天。
@@ -64,6 +65,8 @@ public final class CttHudForkClient implements ClientModInitializer {
         // 队伍条自动开关：以前在渲染线程的 refresh() 里发命令，现在统一到 tick。
         ClientTickEvents.END_CLIENT_TICK.register(CttHudForkClient::tickTeamBar);
         ClientTickEvents.END_CLIENT_TICK.register(CttHudForkClient::tickKeys);
+        // 「快捷指令绑定」：收不到 release（Alt+Tab）时把挂起项清掉。
+        ClientTickEvents.END_CLIENT_TICK.register(CommandBindEngine::tick);
         openConfig = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.ctt_hud_fork.open_config",
                 InputConstants.Type.KEYBOARD,
@@ -94,6 +97,7 @@ public final class CttHudForkClient implements ClientModInitializer {
             CurseDetector.reset();
             HudWorldRenderer.resetPercentCache();
             SelfStats.reset();
+            CommandBindEngine.reset();
         });
     }
 
