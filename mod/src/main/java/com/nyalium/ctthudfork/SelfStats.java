@@ -543,7 +543,7 @@ public final class SelfStats {
         // 草方块那条（一行绿色 □，没有键也没有数字）也属于本模组的内容，
         // 以前它连「像不像属性行」这一关都过不了，被整行丢掉。
         boolean ours = isViewStatsLine(flat) || a.hasKey() || a.unresolvedKey
-                || statGlyphLine(flat) || (a.hasScore && hasStatGlyph(flat))
+                || statGlyphLine(flat) || (a.hasScore && statGlyphLine(flat))
                 || kind == SelfStatsKind.GRASS;
         if (!ours) return false;
 

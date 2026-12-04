@@ -15,6 +15,7 @@ public final class SelfCheck {
     public static void main(String[] args) {
         layoutCombinations();
         quickCommandBinds();
+        teamBarZeroMaxAndGlyphPrefix();
         barWidthSweep();
         autoBarLengthFromOwnWidth();
         barSlicing();
@@ -2555,6 +2556,29 @@ public final class SelfCheck {
         check(CommandBinds.fromJson("not json").isEmpty(), "坏 JSON 应返回空列表");
 
         CommandBinds.resetAll();
+    }
+
+
+    // ── 没有最大生命值的队伍条目 / 属性面板「数字+图形」行 ──
+
+    private static void teamBarZeroMaxAndGlyphPrefix() {
+        // 队伍条：上限为 0 的条目只有在「是不是队伍条」的判定里才接受
+        java.util.List<TeamBarTitle.Entry> withZero =
+                TeamBarTitle.scanLoose("NamyLium (200/0) Only (12/12)", true);
+        check(withZero.size() == 2, "allowZeroMax 应保留 (200/0) 条目: " + withZero.size());
+        java.util.List<TeamBarTitle.Entry> withoutZero =
+                TeamBarTitle.scanLoose("NamyLium (200/0) Only (12/12)", false);
+        check(withoutZero.size() == 1, "默认扫描应丢掉 (200/0) 条目: " + withoutZero.size());
+
+        // 属性面板：只有「数字/图形开头」的行才算地图的属性行
+        check(SelfStatsCatalog.statGlyphLine("3 \uD83D\uDDE1"), "3 🗡 应算属性行");
+        check(SelfStatsCatalog.statGlyphLine("\u2764 200"), "❤ 200 应算属性行");
+        check(!SelfStatsCatalog.statGlyphLine("\u5df2\u9009\u62e9\u9a6c\u5339\u540d\u79f0\uff1a 3 \uD83D\uDDE1"),
+                "「已选择马匹名称：… 3 🗡」不应算属性行");
+        check(!SelfStatsCatalog.statGlyphLine("abc 3"), "普通文本行不应算属性行");
+        check(SelfStatsCatalog.statGlyphLine("-2\uD83D\uDDE1"), "负值行 -2🗡 应算属性行");
+        check(SelfStatsCatalog.statGlyphLine("+3\uD83D\uDDE1"), "正值行 +3🗡 应算属性行");
+        check(SelfStatsCatalog.statGlyphLine("- 2 \uD83D\uDDE1"), "负数与图形间有空格也应算属性行");
     }
 
 }

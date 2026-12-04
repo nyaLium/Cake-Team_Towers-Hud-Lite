@@ -210,6 +210,19 @@ final class SelfStatsCatalog {
      */
     static boolean statGlyphLine(String flat) {
         if (flat == null || flat.isEmpty()) return false;
+        // 地图的「数字 + 图形」行一定以「数字 / 图形 / 正负号+数字」开头；否则像
+        // 「已选择马匹名称：… 3 🗡」这种聊天文本也会因为「有数字 + 有图形」被误当成属性行。
+        //
+        // 注意负值：view_stats.mcfunction 的灰色负值行是 {score} + 图形（例如「-2🗡」），
+        // 前面允许一个 - / +（也可以和数字之间有空格）。
+        int start = 0;
+        while (start < flat.length() && Character.isWhitespace(flat.charAt(start))) start++;
+        if (start < flat.length() && (flat.charAt(start) == '-' || flat.charAt(start) == '+')) start++;
+        while (start < flat.length() && Character.isWhitespace(flat.charAt(start))) start++;
+        if (start >= flat.length()) return false;
+        int firstCp = flat.codePointAt(start);
+        boolean firstOk = (firstCp >= '0' && firstCp <= '9') || isStatGlyphCp(firstCp);
+        if (!firstOk) return false;
         boolean digit = false;
         boolean glyph = false;
         for (int i = 0; i < flat.length(); ) {

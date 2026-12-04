@@ -16,6 +16,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.Scoreboard;
 
+import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.UUID;
 
@@ -42,6 +43,53 @@ public final class HudWorldRenderer {
     /** 数据缓存时长：**50 ms**（一帧之内所有实体共用一次解析）。 */
     private static final long CACHE_NS = 50_000_000L;
 
+    /** 同一帧内对同一实体的重复提交去重（原版会按渲染 pass 多次调用）。 */
+    private static final Map<Entity, Long> SUBMIT_MEMO = new IdentityHashMap<>();
+    private static long submitSweepNs;
+
+    /** 进世界后预热一次（见 {@link #warmup}）。 */
+    private static boolean warmupPending;
+
+    /** JOIN 时调用，下一 tick 预热。 */
+    public static void scheduleWarmup() {
+        warmupPending = true;
+    }
+
+    /** 每个客户端 tick 调一次；进世界后的第一个完整 tick 做预热。 */
+    public static void tickWarmup(Minecraft mc) {
+        if (!warmupPending) return;
+        if (mc == null || mc.level == null || mc.player == null) return;
+        warmupPending = false;
+        warmup(mc);
+    }
+
+    /**
+     * 预热：把「第一次生怪」时才会首次执行的路径提前跑一遍。
+     *
+     * <p>实测（诊断版）：第一次出现的怪会触发 1.7–11 ms 的一次性成本，主要是
+     * bossbar/队伍条解析、布局计算、字体字形与血条纹理的首次执行/加载。这里在进世界后
+     * 立刻用假数据跑一遍，把这些成本挪到加载后的第一 tick。</p>
+     */
+    static void warmup(Minecraft mc) {
+        try {
+            if (mc.font != null) {
+                // 触发 HUD 常用字形的首次栅格化（数字 / 心 / 属性图标）
+                mc.font.width("0123456789\u2764\uD83D\uDEE1\uD83D\uDDE1\uD83C\uDFF9\u26A1"
+                        + "\u2708\uD83D\uDD25\u2620\u270F\u2693\u2603\u2600\u2B07\u2B06\u21D1\u21D3");
+            }
+            HudConfig.Cfg cfg = HudConfig.get();
+            HudLayout.Options options = options(cfg, false);
+            EnemyData.Snapshot dummy = EnemyData.exact(100, 100, 1.0f, 0,
+                    new int[EnemyData.ARMOR_OBJECTIVES.length], HeartCounts.unknown());
+            HudLayout.compute(dummy.hp, dummy.maxHp, dummy.percentOnly, dummy.defence,
+                    dummy.armor, dummy.hearts, options, mc.font::width);
+            BossBarTracker.resolve(mc, BossBarTracker.snapshot(mc));
+            BossBarTracker.teamEntriesCached(mc);
+        } catch (Throwable ignored) {
+            // 预热失败不影响正常渲染。
+        }
+    }
+
     private static long cacheStamp = 0L;
     private static Map<UUID, BossBarTracker.Bar> exactBars = Map.of();
     private static Map<UUID, TeamBarTitle.Entry> teamEntries = Map.of();
@@ -67,6 +115,17 @@ public final class HudWorldRenderer {
 
         Entity entity = HudRenderBridge.entityOf(state);
         if (entity == null) return;
+
+        // 同一帧里原版可能会对同一位实体多次调用 submitNameDisplay（不同渲染 pass）；
+        // 我们的 HUD 会在一次调用里同时提交 NORMAL + 透视两层，所以每帧只做一次就够了。
+        long submitNow = System.nanoTime();
+        if (submitNow - submitSweepNs > 50_000_000L) {
+            SUBMIT_MEMO.values().removeIf(t -> submitNow - t > 50_000_000L);
+            submitSweepNs = submitNow;
+        }
+        Long lastSubmit = SUBMIT_MEMO.get(entity);
+        if (lastSubmit != null && submitNow - lastSubmit < 3_000_000L) return;
+        SUBMIT_MEMO.put(entity, submitNow);
 
         HudConfig.Cfg cfg = HudConfig.get();
         if (!cfg.enabled) return;

@@ -399,7 +399,8 @@ public final class BossBarTracker {
         if (text == null || text.isEmpty()) return false;
         List<TeamBarTitle.Entry> strict = TeamBarTitle.parse(text);
         if (!strict.isEmpty() && matchesAnyPlayer(mc, strict)) return true;
-        List<TeamBarTitle.Entry> loose = TeamBarTitle.scanLoose(text);
+        // 上限为 0 的条目（没有最大生命值的专用角色）也要算进来，否则这条队伍条不会隐藏。
+        List<TeamBarTitle.Entry> loose = TeamBarTitle.scanLoose(text, true);
         return !loose.isEmpty() && matchesAnyPlayer(mc, loose);
     }
 

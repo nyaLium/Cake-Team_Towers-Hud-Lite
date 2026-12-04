@@ -47,6 +47,16 @@ public final class TeamBarTitle {
      * 这里只要有一个完整片段能解析出来即可。</p>
      */
     public static List<Entry> scanLoose(String text) {
+        return scanLoose(text, false);
+    }
+
+    /**
+     * 宽松扫描的变体：{@code allowZeroMax=true} 时也接受 {@code 名字 (200/0)} 这种「上限为 0」的条目。
+     *
+     * <p>只用于「这条 bar 是不是队伍条」的判定（专用角色没有最大生命值时，队伍条里就会出现
+     * {@code 名字 (200/0)}）；真正拿来画血条的数据仍要求 {@code maxHp > 0}。</p>
+     */
+    public static List<Entry> scanLoose(String text, boolean allowZeroMax) {
         if (text == null || text.isEmpty()) return Collections.emptyList();
         int n = text.length();
         java.util.List<Entry> out = new ArrayList<>(4);
@@ -122,7 +132,7 @@ public final class TeamBarTitle {
             }
             j++;
 
-            if (maxHp > 0 && nameEnd > nameStart) {
+            if ((maxHp > 0 || allowZeroMax) && nameEnd > nameStart) {
                 String name = text.substring(nameStart, nameEnd).trim();
                 if (!name.isEmpty()) out.add(new Entry(name, hp, maxHp));
             }

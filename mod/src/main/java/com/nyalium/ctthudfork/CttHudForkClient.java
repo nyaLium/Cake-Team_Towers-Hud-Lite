@@ -65,6 +65,7 @@ public final class CttHudForkClient implements ClientModInitializer {
         // 队伍条自动开关：以前在渲染线程的 refresh() 里发命令，现在统一到 tick。
         ClientTickEvents.END_CLIENT_TICK.register(CttHudForkClient::tickTeamBar);
         ClientTickEvents.END_CLIENT_TICK.register(CttHudForkClient::tickKeys);
+        ClientTickEvents.END_CLIENT_TICK.register(HudWorldRenderer::tickWarmup);
         // 「快捷指令绑定」：收不到 release（Alt+Tab）时把挂起项清掉。
         ClientTickEvents.END_CLIENT_TICK.register(CommandBindEngine::tick);
         openConfig = KeyMappingHelper.registerKeyMapping(new KeyMapping(
@@ -89,6 +90,8 @@ public final class CttHudForkClient implements ClientModInitializer {
             CurseDetector.reset();
             HudWorldRenderer.resetPercentCache();
             SelfStats.onWorldJoined(System.currentTimeMillis());
+            // 进世界后预热一次 HUD 路径（把首次生怪时的一次性成本挪到加载后的第一 tick）。
+            HudWorldRenderer.scheduleWarmup();
         });
         // 断线 / 换服清缓存，避免看到上一局的残留数据。
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
