@@ -4,12 +4,13 @@
 > [GitHub Release](https://github.com/nyaLium/Cake-Team_Towers-Hud-Lite/releases) 形式发布，附件里有 `ctt-hud-fork-X.Y.Z.jar` 与 `-sources.jar`。
 > `versions/` 目录只在维护者本地保留（已被 `.gitignore` 排除）。
 
-> 本仓库**当前发布 v1.5.11、v1.6.1、v1.6.3、v1.6.5、v1.6.6、v1.6.8、v1.6.9、v1.6.12、v1.6.16、v1.6.23、v1.6.38、v1.6.42**；更早的版本未在此发布。
+> 本仓库**当前发布 v1.5.11、v1.6.1、v1.6.3、v1.6.5、v1.6.6、v1.6.8、v1.6.9、v1.6.12、v1.6.16、v1.6.23、v1.6.38、v1.6.42、v1.6.43**；更早的版本未在此发布。
 
 > 下载：<https://github.com/nyaLium/Cake-Team_Towers-Hud-Lite/releases>
 
 | 版本 | 日期 | jar 大小 | jar SHA-256（前 16 位） | 附件 |
 | --- | --- | --- | --- | --- |
+| [v1.6.43](https://github.com/nyaLium/Cake-Team_Towers-Hud-Lite/releases/tag/v1.6.43) | 2026-12-05 | 257,635 B | `E5CABBE33A5B5A19…` | `ctt-hud-fork-1.6.43.jar`、`-sources.jar`、`RELEASE.md` |
 | [v1.6.42](https://github.com/nyaLium/Cake-Team_Towers-Hud-Lite/releases/tag/v1.6.42) | 2026-12-04 | 257,303 B | `7BDD3AB5DBDE07FA…` | `ctt-hud-fork-1.6.42.jar`、`-sources.jar`、`RELEASE.md` |
 | [v1.6.38](https://github.com/nyaLium/Cake-Team_Towers-Hud-Lite/releases/tag/v1.6.38) | 2026-12-02 | 256,242 B | `70B90697A947870C…` | `ctt-hud-fork-1.6.38.jar`、`-sources.jar`、`RELEASE.md` |
 | [v1.6.23](https://github.com/nyaLium/Cake-Team_Towers-Hud-Lite/releases/tag/v1.6.23) | 2026-11-28 | 230,226 B | `AA697A6380768C36…` | `ctt-hud-fork-1.6.23.jar`、`-sources.jar`、`RELEASE.md` |
