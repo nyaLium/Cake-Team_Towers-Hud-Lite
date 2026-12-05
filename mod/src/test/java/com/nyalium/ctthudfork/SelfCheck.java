@@ -16,6 +16,7 @@ public final class SelfCheck {
         layoutCombinations();
         quickCommandBinds();
         teamBarZeroMaxAndGlyphPrefix();
+        debugComboIgnores();
         barWidthSweep();
         autoBarLengthFromOwnWidth();
         barSlicing();
@@ -2579,6 +2580,19 @@ public final class SelfCheck {
         check(SelfStatsCatalog.statGlyphLine("-2\uD83D\uDDE1"), "负值行 -2🗡 应算属性行");
         check(SelfStatsCatalog.statGlyphLine("+3\uD83D\uDDE1"), "正值行 +3🗡 应算属性行");
         check(SelfStatsCatalog.statGlyphLine("- 2 \uD83D\uDDE1"), "负数与图形间有空格也应算属性行");
+    }
+
+    // ── 快捷指令：F3 调试组合键不参与 ──
+
+    private static void debugComboIgnores() {
+        // 调试修饰键按着时，任何键都不参与
+        check(CommandBindEngine.ignoresForDebug(true, 42, 292), "F3 按着时 B 应被忽略");
+        // 调试修饰键本身（按下 / 松开）也不参与
+        check(CommandBindEngine.ignoresForDebug(false, 292, 292), "F3 本身应被忽略");
+        // 普通按键不受影响
+        check(!CommandBindEngine.ignoresForDebug(false, 42, 292), "不按 F3 时 B 应正常参与");
+        // 拿不到调试键时不误伤
+        check(!CommandBindEngine.ignoresForDebug(false, 42, -1), "调试键未知时不应忽略普通按键");
     }
 
 }

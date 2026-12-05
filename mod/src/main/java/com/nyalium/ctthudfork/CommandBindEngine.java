@@ -1,6 +1,7 @@
 package com.nyalium.ctthudfork;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.input.KeyEvent;
 
@@ -38,6 +39,17 @@ public final class CommandBindEngine {
             ARMED.clear();
             return;
         }
+        // F3（原版「调试修饰键」）组合不参与快捷指令：例如绑了 B，按 F3+B（显示碰撞箱）时
+        // 不应同时触发 B 对应的命令。调试修饰键本身按下时清掉挂起项，避免「先按 B、再按 F3、
+        // 松开 B」时补发。
+        KeyMapping debug = mc.options != null ? mc.options.keyDebugModifier : null;
+        boolean debugDown = debug != null && debug.isDown();
+        int debugKey = debug != null ? CommandBinds.keyValueOf(debug) : -1;
+        if (ignoresForDebug(debugDown, event.key(), debugKey)) {
+            if (action == ACTION_PRESS) ARMED.clear();
+            return;
+        }
+
         String keyName = InputConstants.getKey(event).getName();
         if (action == ACTION_PRESS) {
             List<CommandBinds.Binding> hit = CommandBinds.matchesAll(keyName);
@@ -49,6 +61,17 @@ public final class CommandBindEngine {
             }
         }
         // 长按重复（-1）忽略：不会重复触发。
+    }
+
+    /**
+     * 纯函数：这个按键事件是不是「调试组合键」的一部分。
+     *
+     * @param debugDown 调试修饰键（默认 F3）当前是否按着
+     * @param eventKey  本次事件的键值（SDL scancode）
+     * @param debugKey  调试修饰键的键值；{@code < 0} 表示拿不到
+     */
+    static boolean ignoresForDebug(boolean debugDown, int eventKey, int debugKey) {
+        return debugDown || (debugKey >= 0 && eventKey == debugKey);
     }
 
     /** 每 tick 兜底：界面打开 / 键其实已松开（收不到 release）时清掉挂起的条目。 */
